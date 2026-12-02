@@ -957,6 +957,40 @@ function decideBodyMail(action){
   receipt.textContent=message;
   if(!document.getElementById('cartPanel').classList.contains('hidden'))mailStatus(message);
  }
+ function showOrderCompletion(receipt,mailState){
+  const validReceipt=/^NY-[0-9]{8}-[A-F0-9]{20}$/.test(String(receipt||''));
+  if(!validReceipt)return;
+  let dialog=document.getElementById('nyanOrderCompleteDialog');
+  if(!dialog){
+   dialog=document.createElement('dialog');
+   dialog.id='nyanOrderCompleteDialog';
+   dialog.setAttribute('aria-labelledby','nyanOrderCompleteHeading');
+   dialog.style.cssText='border:0;border-radius:18px;box-shadow:0 18px 60px rgba(0,0,0,.28);padding:28px 22px;max-width:min(92vw,460px);width:100%;text-align:center;color:#173b66;background:#fff';
+   const heading=document.createElement('h2');heading.id='nyanOrderCompleteHeading';
+   heading.textContent='✓ ご注文を受け付けました！';
+   heading.style.cssText='font-size:clamp(23px,5.5vw,30px);line-height:1.4;margin:0 0 16px;color:#08764b';
+   const number=document.createElement('p');number.id='nyanOrderCompleteNumber';
+   number.style.cssText='font-size:15px;font-weight:700;overflow-wrap:anywhere;margin:0 0 14px';
+   const notice=document.createElement('p');notice.id='nyanOrderCompleteNotice';
+   notice.style.cssText='font-size:14px;line-height:1.7;margin:0 0 14px';
+   const duplicate=document.createElement('p');duplicate.textContent='同じ注文を再送信する必要はありません。';
+   duplicate.style.cssText='font-size:14px;font-weight:700;margin:0 0 22px';
+   const close=document.createElement('button');close.type='button';close.textContent='閉じる';
+   close.className='primary';close.style.cssText='width:100%;min-height:48px;font-size:18px;font-weight:700';
+   close.onclick=()=>dialog.close();
+   dialog.append(heading,number,notice,duplicate,close);
+   document.body.append(dialog);
+  }
+  dialog.querySelector('#nyanOrderCompleteNumber').textContent='受付番号：'+receipt;
+  dialog.querySelector('#nyanOrderCompleteNotice').textContent=mailState==='failed'
+   ?'注文はサーバーに保存されました。メールの送信状況は大橋漁具で確認します。'
+   :mailState==='sending'
+   ?'注文はサーバーに保存されました。メールの送信結果を確認中です。'
+   :'注文はサーバーに保存されました。メール受信は受信箱でご確認ください。';
+  try{if(!dialog.open)dialog.showModal();}catch(error){
+   // The existing receipt status stays visible if dialog is unavailable.
+  }
+ }
  function testWorkbookBase64(bytes){
   let binary='';
   for(let i=0;i<bytes.length;i+=0x4000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x4000));
@@ -1015,6 +1049,7 @@ function decideBodyMail(action){
   updateCartHeader();
   const mail={queued:'メール送信処理済み（受信はメールボックスで確認）',failed:'注文は保存済みです。メール送信結果は大橋漁具で確認します。',sending:'メール送信の結果を確認中。サーバーに注文を保存済み'};
   testStatus('ご注文を受け付けました　'+reply.receipt+'　'+(mail[reply.mail]||'サーバーに注文を保存済み'));
+  showOrderCompletion(reply.receipt,reply.mail);
  }
  async function sendTestOrder(){
   if(testSending)return;
