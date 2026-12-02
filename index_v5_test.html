@@ -194,7 +194,7 @@ const NyanBodyMail=(()=>{
  function uri(subject,body,cc){return 'mailto:order@0084.fishing?subject='+encodeURIComponent(subject)+(cc?'&cc='+encodeURIComponent(cc):'')+'&body='+encodeURIComponent(body)}
  function compile(plan){
   if(!plan||plan.version!==1||typeof plan.orderId!=='string'||!/^[A-Za-z0-9-]{1,80}$/.test(plan.orderId)||!Array.isArray(plan.rows)||!plan.rows.length||!plan.meta||typeof plan.meta.store!=='string'||!plan.meta.store.trim())throw Error('注文情報を確認してください。');
-  const cc=String(plan.meta.cc||'');if(cc&&!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(cc))throw Error('控え用メールアドレスを確認してください。');
+  const cc=String(plan.meta.cc||'');if(cc&&!cc.split(',').every(a=>/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(a)))throw Error('控え用メールアドレスを確認してください。');
   const seen=new Set();for(const r of plan.rows){if(!r||!/^\d{8,13}$/.test(r.jan)||seen.has(r.jan)||!Number.isInteger(r.qty)||r.qty<1||r.qty>9999)throw Error('注文明細のJAN・数量を確認してください。');seen.add(r.jan)}
   const make=(rows,i,total)=>{
    const subject='【にゃんSearch注文】'+plan.orderId+' '+i+'/'+total;
@@ -209,7 +209,7 @@ const NyanBodyMail=(()=>{
   for(const r of plan.rows){const next=[...group,r];if(make(next,groups.length+1,reserve).uri.length<=LIMIT){group=next;continue}if(!group.length)throw Error('1商品と店舗情報だけでメールの文字数基準を超えます。内容は省略せず、メール作成を停止しました。補助のTXT・Excelをご利用ください。');groups.push(group);group=[r];if(make(group,groups.length+1,reserve).uri.length>LIMIT)throw Error('1商品と店舗情報だけでメールの文字数基準を超えます。内容は省略せず、メール作成を停止しました。補助のTXT・Excelをご利用ください。');}
   groups.push(group);const parts=groups.map((rows,i)=>make(rows,i+1,groups.length));if(parts.some(p=>p.uri.length>LIMIT))throw Error('メールの文字数基準を超えました。注文を保持して停止しました。');return parts;
  }
- function create(rows,meta,id){const p={version:1,orderId:id,meta:{store:meta.store.trim(),customerCode:meta.customerCode.trim(),contact:meta.contact.trim(),orderNote:meta.orderNote.trim(),cc:meta.emailCc.trim()},rows:rows.map(r=>({jan:String(r.jan),name:String(r.name??''),spec1:String(r.spec1??''),spec2:String(r.spec2??''),qty:Number(r.qty),note:String(r.note||'')})),cursor:0,opened:[],confirmed:[]};const parts=compile(p);p.opened=parts.map(()=>false);p.confirmed=parts.map(()=>false);return p}
+ function create(rows,meta,id){const p={version:1,orderId:id,meta:{store:meta.store.trim(),customerCode:meta.customerCode.trim(),contact:meta.contact.trim(),orderNote:meta.orderNote.trim(),cc:[meta.emailCc.trim(),(meta.emailCcExtra||'').trim()].filter((x,i,a)=>x&&a.findIndex(y=>y.toLowerCase()===x.toLowerCase())===i).join(',')},rows:rows.map(r=>({jan:String(r.jan),name:String(r.name??''),spec1:String(r.spec1??''),spec2:String(r.spec2??''),qty:Number(r.qty),note:String(r.note||'')})),cursor:0,opened:[],confirmed:[]};const parts=compile(p);p.opened=parts.map(()=>false);p.confirmed=parts.map(()=>false);return p}
  function normalize(p,lines){const parts=compile(p);if(!Array.isArray(p.opened)||!Array.isArray(p.confirmed)||p.opened.length!==parts.length||p.confirmed.length!==parts.length||p.opened.some(x=>typeof x!=='boolean')||p.confirmed.some((x,i)=>typeof x!=='boolean'||(x&&!p.opened[i]))||!Number.isInteger(p.cursor)||p.cursor<0||p.cursor>=parts.length||p.rows.length!==lines.length||p.rows.some(r=>!lines.some(l=>l.jan===r.jan&&Number(l.qty)===r.qty)))throw Error('保存された分割注文を確認できません。');return JSON.parse(JSON.stringify(p))}
  return {LIMIT,HEADER,cell,uri,compile,create,normalize};
 })();
@@ -220,7 +220,7 @@ const NyanBodyMail=(()=>{
  const ORDER_MAIL_ADDRESS='order@0084.fishing';
  const CART_MAX_QTY=9999;
  const cart=new Map();
- const cartMeta={store:'',customerCode:'',contact:'',orderNote:'',emailMain:'',emailPc:'',emailCc:'',emailCcResolved:'1'};
+ const cartMeta={store:'',customerCode:'',contact:'',orderNote:'',emailMain:'',emailPc:'',emailCc:'',emailCcExtra:'',emailCcResolved:'1'};
  let cartStorageOK=true;
  function orderJAN(p){return String(p[1]??'').replace(/[^0-9]/g,'')}
  function cartNumber(v){
@@ -533,7 +533,9 @@ const NyanBodyMail=(()=>{
   const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
  }
  function ccAddresses(){
-  return cartMeta.emailCcResolved==='1'&&cartMeta.emailCc.trim()?[cartMeta.emailCc.trim()]:[];
+  if(cartMeta.emailCcResolved!=='1')return [];
+  const addresses=[cartMeta.emailCc.trim(),cartMeta.emailCcExtra.trim()].filter(Boolean);
+  return addresses.filter((address,i)=>addresses.findIndex(item=>item.toLowerCase()===address.toLowerCase())===i);
  }
  function orderSubject(){const name=cartMeta.store.trim();return name.startsWith('【テスト・受注処理不要】')?name:'【にゃんSearch注文依頼】 '+name}
  function orderMailContent(filename){
@@ -556,7 +558,7 @@ const NyanBodyMail=(()=>{
   if(!cartMeta.store.trim()){alert('「店舗名・注文者名」を入力してください。');document.getElementById('orderStore')?.focus();return false}
   if(!masterValid()||!DATA.length){alert('商品マスターを読み込んでから注文依頼を作成してください。');return false}
   if(cartMeta.emailCcResolved!=='1'){alert('以前の控え用アドレスが2件あります。今回使用するCCを選択してください。');return false}
-  for(const [name,email] of [['控え用CC',cartMeta.emailCc]]){
+  for(const [name,email] of [['お客様のメールアドレス',cartMeta.emailCc],['追加送信先メールアドレス',cartMeta.emailCcExtra]]){
    if(email.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())){alert(name+'のアドレスを確認してください。');return false}
   }
   return true;
@@ -846,6 +848,7 @@ function migrateOrderCc(){
 function setOrderCc(value,persist=true){cartMeta.emailCc=String(value);cartMeta.emailCcResolved='1';cartMeta.emailMain=String(value);cartMeta.emailPc='';if(persist)saveCart()}
 function appendOrderCc(form){
  const box=createCartField('orderEmailCc','お客様のメールアドレス',cartMeta.emailCc,v=>setOrderCc(v,false));box.querySelector('label').style.cssText='color:#c62828;font-weight:700';box.querySelector('input').type='email';box.querySelector('input').style.cssText='width:100%;font-size:18px;padding:10px;letter-spacing:normal';form.append(box);
+ const extra=createCartField('orderEmailCcExtra','追加送信先メールアドレス（任意）',cartMeta.emailCcExtra,v=>cartMeta.emailCcExtra=v);extra.querySelector('input').type='email';extra.querySelector('input').style.cssText='width:100%;font-size:18px;padding:10px;letter-spacing:normal';form.append(extra);
  if(cartMeta.emailCcResolved!=='1'){
   const hint=document.createElement('p');hint.className='hint';hint.textContent='以前の控え用アドレスが2件あります。今回使用する1件を選ぶか、上の欄に入力してください。';form.append(hint);
   for(const value of [cartMeta.emailMain,cartMeta.emailPc,'']){const b=document.createElement('button');b.type='button';b.textContent=value?'このアドレスを使う：'+value:'CCを使わない';b.onclick=()=>{setOrderCc(value);renderCart()};form.append(b)}
@@ -858,7 +861,7 @@ function appendBodyMailProgress(form){
  if(pending.bodyMailError){box.textContent='保存された分割注文を読み取れません。カートを保持しています。メールは作成せず、送信状況を確認してください。';form.append(box);return}
  const p=pending.bodyMail,parts=NyanBodyMail.compile(p),info=document.createElement('p');info.textContent='注文番号 '+p.orderId+'：'+parts.length+'通。メール作成だけでは送信済みになりません。';box.append(info);
  const list=document.createElement('ol');parts.forEach((part,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'/'+parts.length+'：'+(p.confirmed[i]?'送信したことを確認済み':p.opened[i]?'送信状況を確認してください':'未作成');list.append(li)});box.append(list);
- if(p.confirmed.some(Boolean)&&p.meta.cc!==cartMeta.emailCc.trim()){const note=document.createElement('p');note.className='hint';note.textContent='作成中の注文は全通で同じCCを使います：'+(p.meta.cc||'CCなし')+'。入力欄の変更は次の注文から反映します。';box.append(note)}
+ if(p.confirmed.some(Boolean)&&p.meta.cc!==ccAddresses().join(',')){const note=document.createElement('p');note.className='hint';note.textContent='作成中の注文は全通で同じCCを使います：'+(p.meta.cc||'CCなし')+'。入力欄の変更は次の注文から反映します。';box.append(note)}
  const next=p.confirmed.findIndex(x=>!x);
  if(next>=0){
   if(p.opened[next]){const review=document.createElement('button');review.type='button';review.textContent=(next+1)+'通目の送信状況を確認';review.onclick=()=>{if(!orderSendReadLatest())return;const current=bodyMailPlan();if(!current||orderSendPending.bodyMailError)return;current.cursor=next;if(saveCart())orderSendMaybeAsk(true)};box.append(review)}
@@ -946,7 +949,7 @@ function openBodyMail(index){
  const p=bodyMailPlan();if(!p||orderSendPending.bodyMailError)return;
  try{
   const before=JSON.parse(JSON.stringify(orderSendPending)),nextPlan=JSON.parse(JSON.stringify(p));
-  const cc=cartMeta.emailCc.trim();if(nextPlan.meta.cc!==cc){if(nextPlan.confirmed.some(Boolean)){if(!confirm('一部を送信確認済みのため、この注文は全通で元のCC（'+(nextPlan.meta.cc||'CCなし')+'）を使います。変更したCCは次の注文に使用します。続けますか？'))return;}else{if(nextPlan.opened.some(Boolean)&&!confirm('変更したCCで同じ注文番号のメールを作り直します。以前の未送信下書きは送らず、新しい下書きを使用してください。'))return;nextPlan.meta.cc=cc;const count=NyanBodyMail.compile(nextPlan).length;nextPlan.opened=Array(count).fill(false);nextPlan.confirmed=Array(count).fill(false);nextPlan.cursor=0;}}
+  const cc=ccAddresses().join(',');if(nextPlan.meta.cc!==cc){if(nextPlan.confirmed.some(Boolean)){if(!confirm('一部を送信確認済みのため、この注文は全通で元のCC（'+(nextPlan.meta.cc||'CCなし')+'）を使います。変更したCCは次の注文に使用します。続けますか？'))return;}else{if(nextPlan.opened.some(Boolean)&&!confirm('変更したCCで同じ注文番号のメールを作り直します。以前の未送信下書きは送らず、新しい下書きを使用してください。'))return;nextPlan.meta.cc=cc;const count=NyanBodyMail.compile(nextPlan).length;nextPlan.opened=Array(count).fill(false);nextPlan.confirmed=Array(count).fill(false);nextPlan.cursor=0;}}
   const parts=NyanBodyMail.compile(nextPlan),first=nextPlan.confirmed.findIndex(x=>!x);if(index!==first||!parts[index])throw Error('先のメールの送信状況を確認してください。');
   nextPlan.cursor=index;nextPlan.opened[index]=true;orderSendPending.bodyMail=nextPlan;orderSendPending.hasLeft=false;
   if(!saveCart()){orderSendPending=before;throw Error('注文の途中状態を保存できないため、メール作成を停止しました。カートは残っています。')}
@@ -990,7 +993,7 @@ function decideBodyMail(action){
    if(bytes.length>1048576){productionManualAllowed=true;saveCart();throw Error('添付の上限を超えました。「予備：Excelを手動で添付」を使ってください。');}
    const id=crypto.randomUUID();
    const payload=JSON.stringify({id,filename:nextOrderFileName(),workbook:testWorkbookBase64(bytes),rows,
-    store:cartMeta.store.trim(),cc:ccAddresses()[0]||'',customerCode:cartMeta.customerCode.trim(),contact:cartMeta.contact.trim(),note:cartMeta.orderNote.trim()});
+    store:cartMeta.store.trim(),cc:cartMeta.emailCc.trim(),ccExtra:cartMeta.emailCcExtra.trim(),customerCode:cartMeta.customerCode.trim(),contact:cartMeta.contact.trim(),note:cartMeta.orderNote.trim()});
    testOrder={id,payload};
    if(!saveCart()){testOrder=null;throw Error('再試行用の注文データが端末に保存できなかったため、送信を開始できませんでした。');}
   }
