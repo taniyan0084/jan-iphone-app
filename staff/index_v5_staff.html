@@ -96,7 +96,7 @@ function searchB(q){const timingStart=performance.now();let {words,cwords,a}=pla
 host.NyanB={create,definitions};if(typeof module!=='undefined')module.exports=host.NyanB;
 })(typeof window!=='undefined'?window:globalThis);
 
-</script></head><body><header>にゃんSearch Ver.5 スタッフ用（検証版）</header><main class="wrap"><section class="box camera-top"><button class="primary" id="camera" disabled>📷 カメラでJANを読む</button><div id="cameraBox" class="hidden"><div id="reader"></div><button id="retryScanner" class="hidden" type="button">🔄 カメラを再起動</button><button id="stop">カメラを閉じる</button><button id="switchScanner" type="button" class="hidden">読み取り方式を切り替える</button><div id="camStatus" class="hint"></div></div></section><section class="box"><p id="testReceipt" role="status" aria-live="polite"></p></section><section class="box"><label for="q">JAN・メーカー名・商品名・規格を検索</label><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="JAN・商品名・メーカー名・規格を入力" aria-describedby="unifiedSearchHelp"><div class="hint" id="unifiedSearchHelp">数字4～13桁はJAN検索（4～12桁は末尾一致・13桁は完全一致）。文字を含む検索は下の「検索」ボタンかEnterで実行します。</div><label class="hint" style="display:flex;align-items:center;gap:6px;margin-top:8px"><input id="numericNameMode" type="checkbox" style="width:auto;min-height:auto">数字を商品名・規格として検索（型番など）</label><div style="margin-top:10px"><button class="primary" id="nameSearch" type="button">🔍 検索</button><button id="voiceSearch" type="button">🎤 音声検索</button><button id="toggleCost" type="button" aria-pressed="false">原価表示：OFF</button><button id="clear">クリア</button><button id="imageSearch" type="button" disabled>🔎 画像検索</button></div><div style="margin-top:8px"><button id="variationSearch" class="variation-action hidden" type="button" disabled>🔎 規格違いと思われる商品を探す</button></div><div id="voiceStatus" class="hint" role="status" aria-live="polite"></div><div class="hint">検証版・社内用。原価表示の切替は認証機能ではありません。</div></section><div class="cart-nav"><button id="openCart" type="button" aria-expanded="false">🛒 カートを見る（0種類）</button><span id="cartQuickTotal">税抜 ¥0</span></div><div id="cartNotice" role="status" aria-live="polite"></div><div id="cartStorageAlert" role="alert"></div><section id="result" class="box"><div class="muted">商品マスターを読み込んでください。</div></section><section id="detail" class="box hidden"></section><section id="cartPanel" class="box hidden" aria-label="注文カート"><h2 style="font-size:19px;margin:0 0 8px">🛒 注文カート</h2><div id="cartContents"></div><div id="cartForm"></div></section><section class="box"><details id="settings"><summary>商品マスターの更新・設定</summary><div class="hint">配信元から商品マスターを初回取得し、端末に保存します。起動時に更新情報を確認し、変更を検出できた場合だけ再取得します。配信元が更新情報を返さない場合は保存済みマスターを利用します（最新化は「今すぐ更新」）。</div><p><button class="primary" id="remoteUpdate" type="button">🔄 配信元から今すぐ更新</button></p><div id="remoteProgress" class="hint" role="status" aria-live="polite">更新ボタンを押すと進行状況を表示します。</div><p><input type="file" id="masterFile" accept=".json,application/json"></p><div id="loadStatus" class="hint">マスター未読み込み</div><div class="hint">master.json（17項目形式）を使用します。保存後30日間利用できます。配信元の更新確認と「今すぐ更新」、手動JSON読込に対応します。</div><button id="forget">保存したマスターを削除</button><div class="hint">商品・卸価格・在庫情報はこの端末内で検索します。カメラは端末のブラウザから起動します。共有端末では情報の取り扱いに注意してください。</div></details></section></main>
+</script></head><body><header>にゃんSearch Ver.5 スタッフ用（検証版）</header><main class="wrap"><section class="box camera-top"><button class="primary" id="camera" disabled>📷 カメラでJANを読む</button><div id="cameraBox" class="hidden"><div id="reader"></div><button id="retryScanner" class="hidden" type="button">🔄 カメラを再起動</button><button id="stop">カメラを閉じる</button><button id="switchScanner" type="button" class="hidden">読み取り方式を切り替える</button><div id="camStatus" class="hint"></div></div></section><section class="box" id="nyanAuthBox" aria-label="社員認証" style="margin-top:8px"><div id="nyanAuthStatus" role="status" aria-live="polite">社員認証を確認中…</div><form id="nyanAuthForm" hidden style="margin-top:8px"><label for="nyanEmployee">社員ID</label><input id="nyanEmployee" autocomplete="username" maxlength="40" required style="width:100%;font-size:16px"><label for="nyanPassword">パスワード</label><input id="nyanPassword" type="password" autocomplete="current-password" required style="width:100%;font-size:16px"><button class="primary" id="nyanLogin" type="submit">ログインして更新</button></form><button id="nyanLogout" type="button" hidden>ログアウト</button></section><section class="box"><p id="testReceipt" role="status" aria-live="polite"></p></section><section class="box"><label for="q">JAN・メーカー名・商品名・規格を検索</label><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="JAN・商品名・メーカー名・規格を入力" aria-describedby="unifiedSearchHelp"><div class="hint" id="unifiedSearchHelp">数字4～13桁はJAN検索（4～12桁は末尾一致・13桁は完全一致）。文字を含む検索は下の「検索」ボタンかEnterで実行します。</div><label class="hint" style="display:flex;align-items:center;gap:6px;margin-top:8px"><input id="numericNameMode" type="checkbox" style="width:auto;min-height:auto">数字を商品名・規格として検索（型番など）</label><div style="margin-top:10px"><button class="primary" id="nameSearch" type="button">🔍 検索</button><button id="voiceSearch" type="button">🎤 音声検索</button><button id="toggleCost" type="button" aria-pressed="false">原価表示：OFF</button><button id="clear">クリア</button><button id="imageSearch" type="button" disabled>🔎 画像検索</button></div><div style="margin-top:8px"><button id="variationSearch" class="variation-action hidden" type="button" disabled>🔎 規格違いと思われる商品を探す</button></div><div id="voiceStatus" class="hint" role="status" aria-live="polite"></div><div class="hint">検証版・社内用。原価表示の切替は認証機能ではありません。</div></section><div class="cart-nav"><button id="openCart" type="button" aria-expanded="false">🛒 カートを見る（0種類）</button><span id="cartQuickTotal">税抜 ¥0</span></div><div id="cartNotice" role="status" aria-live="polite"></div><div id="cartStorageAlert" role="alert"></div><section id="result" class="box"><div class="muted">商品マスターを読み込んでください。</div></section><section id="detail" class="box hidden"></section><section id="cartPanel" class="box hidden" aria-label="注文カート"><h2 style="font-size:19px;margin:0 0 8px">🛒 注文カート</h2><div id="cartContents"></div><div id="cartForm"></div></section><section class="box"><details id="settings"><summary>商品マスターの更新・設定</summary><div class="hint">配信元から商品マスターを初回取得し、端末に保存します。起動時に更新情報を確認し、変更を検出できた場合だけ再取得します。配信元が更新情報を返さない場合は保存済みマスターを利用します（最新化は「今すぐ更新」）。</div><p><button class="primary" id="remoteUpdate" type="button">🔄 配信元から今すぐ更新</button></p><div id="remoteProgress" class="hint" role="status" aria-live="polite">更新ボタンを押すと進行状況を表示します。</div><p><input type="file" id="masterFile" accept=".json,application/json"></p><div id="loadStatus" class="hint">マスター未読み込み</div><div class="hint">master.json（17項目形式）を使用します。保存後30日間利用できます。配信元の更新確認と「今すぐ更新」、手動JSON読込に対応します。</div><button id="forget">保存したマスターを削除</button><div class="hint">商品・卸価格・在庫情報はこの端末内で検索します。カメラは端末のブラウザから起動します。共有端末では情報の取り扱いに注意してください。</div></details></section></main>
 <script>
 'use strict';
 function validateData(d){
@@ -1260,13 +1260,28 @@ function parseMasterDate(filename){
  if(today>=expiry)throw Error('このJSONは作成日から30日が経過しているため読み込めません');
  return expiry.getTime();
 }
-// 配信元の共有リンクを直接取得（GitHub Pagesで接続確認済み）。
-// 同じ共有リンクのファイルを配信元側で上書きする運用を想定。
-const DROPBOX_MASTER_URL='https://dl.dropboxusercontent.com/scl/fi/tsjeyyivrr8vero322wed/master.json?rlkey=i4p5ypjdi67slpsuyvpggz6sy&dl=1';
+// Xサーバーの確定世代配信（E5試験環境）。
+// 同じ配信URLで確定世代を取得する。
+const REMOTE_MASTER_URL='https://b2b.shimotsukeor.com/nyan_api.php?action=staff';
 const DATA_FILENAME='master.json';
 
 const REMOTE_VALID_MS=MASTER_DAYS*24*60*60*1000;
 let remoteBusy=false;
+// BtoB社員認証：データ取得権限のみ。既存カート・保存マスターは削除しない。
+const NYAN_AUTH_URL='https://b2b.shimotsukeor.com/nyan_api.php';
+const NYAN_AUTH_KEY='nyan-staff-auth-e5-prod-v1';
+const authForm=document.getElementById('nyanAuthForm'), authStatus=document.getElementById('nyanAuthStatus'), logoutButton=document.getElementById('nyanLogout');
+let authBusy=false;
+function readNyanAuth(){try{const a=JSON.parse(localStorage.getItem(NYAN_AUTH_KEY)||'null');if(a&&/^[a-f0-9]{64}$/.test(a.token)&&Number.isFinite(a.expires)&&a.expires*1000>Date.now())return a;}catch{}return null;}
+function showNyanAuth(message){const a=readNyanAuth();authForm.hidden=!!a;logoutButton.hidden=!a;authStatus.textContent=message||(a?'社員認証済み（期限：'+new Date(a.expires*1000).toLocaleDateString('ja-JP')+'）':'最新版の取得には社員認証が必要です。保存済み商品は従来どおり利用できます。');}
+function clearNyanAuth(message, expected){const current=readNyanAuth();if(expected&&current&&current.token!==expected)return;try{localStorage.removeItem(NYAN_AUTH_KEY);}catch{}showNyanAuth(message);}
+async function nyanFetch(url,options={}){const a=readNyanAuth();if(!a){showNyanAuth();throw Error('社員認証が必要です');}const r=await fetch(url,{...options,credentials:'omit',redirect:'error',headers:{Authorization:'Bearer '+a.token}});if(r.status===401){clearNyanAuth('認証期限切れ、またはアカウントが無効です。再ログインしてください。',a.token);throw Error('社員認証が必要です');}return r;}
+function nyanAuthTimeout(){return AbortSignal.timeout?AbortSignal.timeout(20000):undefined;}
+authForm.addEventListener('submit',async e=>{e.preventDefault();if(authBusy||remoteBusy)return;authBusy=true;const button=document.getElementById('nyanLogin');const password=document.getElementById('nyanPassword');button.disabled=true;try{const body=JSON.stringify({id:document.getElementById('nyanEmployee').value.trim(),password:password.value});password.value='';const r=await fetch(NYAN_AUTH_URL+'?action=login',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json'},body,signal:nyanAuthTimeout()});if(!r.ok)throw Error(r.status===401?'社員IDまたはパスワードを確認してください':r.status===429?'時間をおいて再試行してください':'認証サーバーに接続できません（HTTP '+r.status+'）');const a=await r.json();if(!/^[a-f0-9]{64}$/.test(a.token)||!Number.isFinite(a.expires)||a.expires*1000<=Date.now())throw Error('認証応答が不正です');localStorage.setItem(NYAN_AUTH_KEY,JSON.stringify({token:a.token,expires:a.expires}));showNyanAuth();await updateFrom配信元(true);}catch(e){showNyanAuth('ログイン失敗：'+(e.message||e));}finally{password.value='';authBusy=false;button.disabled=false;}});
+logoutButton.addEventListener('click',async()=>{if(authBusy||remoteBusy)return;authBusy=true;logoutButton.disabled=true;const a=readNyanAuth();try{if(a){const r=await fetch(NYAN_AUTH_URL+'?action=logout',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',headers:{Authorization:'Bearer '+a.token},signal:nyanAuthTimeout()});if(!r.ok)throw Error('HTTP '+r.status);}clearNyanAuth('ログアウトしました。保存済み商品・カートは保持します。',a?.token);}catch(e){showNyanAuth('ログアウト失敗：通信を確認して再試行してください。');}finally{authBusy=false;logoutButton.disabled=false;}});
+window.addEventListener('storage',e=>{if(e.key===NYAN_AUTH_KEY)showNyanAuth();});
+showNyanAuth();
+
 function expiryForRecord(record){
  if(record&&record.remote===true){
   if(!Number.isFinite(record.downloadedAt))throw Error('自動取得データの日時が不正です');
@@ -1279,6 +1294,7 @@ function expiryForRecord(record){
 }
 async function updateFrom配信元(force=false){
  if(remoteBusy)return;
+ if(!readNyanAuth()){showNyanAuth();document.getElementById('remoteProgress').textContent='社員認証が必要です。ログインして更新してください。';return;}
  remoteBusy=true;
  const btn=document.getElementById('remoteUpdate');
  const progress=document.getElementById('remoteProgress');
@@ -1296,15 +1312,15 @@ async function updateFrom配信元(force=false){
   controller=new AbortController();
   timeoutId=setTimeout(()=>controller.abort(),240000);
   // 起動時の軽量HEAD確認を優先し、変更が検出された場合だけマスター本体を取得する。
-  // Dropbox側で比較用ヘッダーが公開されない場合は、12時間ごとに1回だけ本体を取得する。
+  // 比較用ヘッダーが取得できない場合は、12時間ごとに1回だけ本体を取得する。
   // 起動のたびに52MBのデータを取得することは避ける。
   let remoteTag=null,remoteModified=null,remoteLength=null;
   const FALLBACK_REFRESH_MS=12*60*60*1000;
   if(!force&&DATA.length){
    let changed=false,verifiedSame=false,verificationReason='';
-   if(previous?.remote===true&&previous.remoteSource===DROPBOX_MASTER_URL){
+   if(previous?.remote===true&&previous.remoteSource===REMOTE_MASTER_URL){
     try{
-     const head=await fetch(DROPBOX_MASTER_URL,{method:'HEAD',cache:'no-store',signal:controller.signal});
+     const head=await nyanFetch(REMOTE_MASTER_URL,{method:'HEAD',cache:'no-store',signal:controller.signal});
      if(!head.ok)throw Error('HTTP '+head.status);
      remoteTag=head.headers.get('etag');
      remoteModified=head.headers.get('last-modified');
@@ -1315,6 +1331,7 @@ async function updateFrom配信元(force=false){
      verifiedSame=!changed&&(hasTag||hasDate);
      if(!changed&&!verifiedSame)verificationReason='配信元が更新日・識別子を返さないため';
     }catch(e){
+     if(!readNyanAuth())throw e;
      verificationReason='更新情報の取得に失敗したため（'+(e.message||e)+'）';
     }
    }else{
@@ -1330,7 +1347,7 @@ async function updateFrom配信元(force=false){
     showProgress('⏳ 配信元の変更を検出。最新版を取得します…');
    }else{
     const lastDownload=Number(previous?.downloadedAt)||0;
-    if(lastDownload>0&&Date.now()-lastDownload<FALLBACK_REFRESH_MS){
+    if(previous?.remoteSource===REMOTE_MASTER_URL&&lastDownload>0&&Date.now()-lastDownload<FALLBACK_REFRESH_MS){
      const due=new Date(lastDownload+FALLBACK_REFRESH_MS).toLocaleString('ja-JP');
      progress.textContent='⚠ '+verificationReason+'、保存済みマスターを使用（次回の再取得は'+due+'以降）';
      loadStatus.textContent='✓ 保存済みマスターで検索できます（'+DATA.length.toLocaleString('ja-JP')+'件）。更新を急ぐ場合は「今すぐ更新」を押してください。';
@@ -1339,7 +1356,7 @@ async function updateFrom配信元(force=false){
     showProgress('⏳ '+verificationReason+'、定期自動更新で最新版を取得します…');
    }
   }
-  const response=await fetch(DROPBOX_MASTER_URL,{cache:'no-store',signal:controller.signal});
+  const response=await nyanFetch(REMOTE_MASTER_URL,{cache:'no-store',signal:controller.signal});
   if(!response.ok)throw Error('HTTP '+response.status);
   remoteTag=response.headers.get('etag')||remoteTag;
   remoteModified=response.headers.get('last-modified')||remoteModified;
@@ -1351,7 +1368,7 @@ async function updateFrom配信元(force=false){
   validateData(parsed);
   showProgress('⏳ 端末内に保存中…');
   const now=Date.now();
-  const record={raw,filename:DATA_FILENAME,remote:true,remoteSource:DROPBOX_MASTER_URL,downloadedAt:now,checkedAt:now,remoteTag,remoteModified,remoteLength};
+  const record={raw,filename:DATA_FILENAME,remote:true,remoteSource:REMOTE_MASTER_URL,downloadedAt:now,checkedAt:now,remoteTag,remoteModified,remoteLength};
   await dbPut(record);
   rememberMasterLastRead(now);
   masterExpiry=now+REMOTE_VALID_MS;DATA=parsed;void warmIndex();camBtn.disabled=false;
