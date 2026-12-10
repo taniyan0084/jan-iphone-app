@@ -1289,9 +1289,9 @@ function parseMasterDate(filename){
  if(today>=expiry)throw Error('このJSONは作成日から30日が経過しているため読み込めません');
  return expiry.getTime();
 }
-// 配信元の共有リンクを直接取得（GitHub Pagesで接続確認済み）。
-// 同じ共有リンクのファイルを配信元側で上書きする運用を想定。
-const DROPBOX_MASTER_URL='https://dl.dropboxusercontent.com/scl/fi/ms1gie7zu5el9wn9hj4px/customer.json?rlkey=ksgbmst0ghv9rm7014rya6ko7&dl=1';
+// XServerのお客様用APIから商品マスターを取得。
+// 取得先とキャッシュの世代を照合する。
+const REMOTE_MASTER_URL='https://b2b.shimotsukeor.com/nyan_api.php?action=customer';
 const DATA_FILENAME='customer.json';
 
 const REMOTE_VALID_MS=MASTER_DAYS*24*60*60*1000;
@@ -1325,15 +1325,15 @@ async function updateFrom配信元(force=false){
   controller=new AbortController();
   timeoutId=setTimeout(()=>controller.abort(),240000);
   // 起動時の軽量HEAD確認を優先し、変更が検出された場合だけマスター本体を取得する。
-  // Dropbox側で比較用ヘッダーが公開されない場合は、12時間ごとに1回だけ本体を取得する。
+  // 配信元で比較用ヘッダーが公開されない場合は、12時間ごとに1回だけ本体を取得する。
   // 起動のたびに52MBのデータを取得することは避ける。
   let remoteTag=null,remoteModified=null,remoteLength=null;
   const FALLBACK_REFRESH_MS=12*60*60*1000;
   if(!force&&DATA.length){
    let changed=false,verifiedSame=false,verificationReason='';
-   if(previous?.remote===true&&previous.remoteSource===DROPBOX_MASTER_URL){
+   if(previous?.remote===true&&previous.remoteSource===REMOTE_MASTER_URL){
     try{
-     const head=await fetch(DROPBOX_MASTER_URL,{method:'HEAD',cache:'no-store',signal:controller.signal});
+     const head=await fetch(REMOTE_MASTER_URL,{method:'HEAD',cache:'no-store',signal:controller.signal});
      if(!head.ok)throw Error('HTTP '+head.status);
      remoteTag=head.headers.get('etag');
      remoteModified=head.headers.get('last-modified');
@@ -1347,7 +1347,8 @@ async function updateFrom配信元(force=false){
      verificationReason='更新情報の取得に失敗したため（'+(e.message||e)+'）';
     }
    }else{
-    verificationReason='保存済みマスターに比較用情報がないため';
+    changed=true;
+    verificationReason='配信元の変更または比較用情報がないため';
    }
    if(verifiedSame){
     previous.checkedAt=Date.now();await dbPut(previous);
@@ -1368,7 +1369,7 @@ async function updateFrom配信元(force=false){
     showProgress('⏳ '+verificationReason+'、定期自動更新で最新版を取得します…');
    }
   }
-  const response=await fetch(DROPBOX_MASTER_URL,{cache:'no-store',signal:controller.signal});
+  const response=await fetch(REMOTE_MASTER_URL,{cache:'no-store',signal:controller.signal});
   if(!response.ok)throw Error('HTTP '+response.status);
   remoteTag=response.headers.get('etag')||remoteTag;
   remoteModified=response.headers.get('last-modified')||remoteModified;
@@ -1380,7 +1381,7 @@ async function updateFrom配信元(force=false){
   validateData(parsed);
   showProgress('⏳ 端末内に保存中…');
   const now=Date.now();
-  const record={raw,filename:DATA_FILENAME,remote:true,remoteSource:DROPBOX_MASTER_URL,downloadedAt:now,checkedAt:now,remoteTag,remoteModified,remoteLength};
+  const record={raw,filename:DATA_FILENAME,remote:true,remoteSource:REMOTE_MASTER_URL,downloadedAt:now,checkedAt:now,remoteTag,remoteModified,remoteLength};
   await dbPut(record);
   rememberMasterLastRead(now);
   masterExpiry=now+REMOTE_VALID_MS;DATA=parsed;void warmIndex();camBtn.disabled=false;
